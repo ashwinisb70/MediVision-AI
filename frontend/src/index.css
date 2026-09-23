@@ -1,39 +1,182 @@
 @import "tailwindcss";
 
-* {
-  box-sizing: border-box;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+  MediVision AI design tokens.
+  Every surface/text colour in the app uses these tokens, so dark mode is
+  just a re-definition of the variables below.
+*/
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  --color-canvas: #f4f9fe;      /* app background, very light blue */
+  --color-surface: #ffffff;     /* cards */
+  --color-soft: #eef6fd;        /* tinted fills, inputs */
+  --color-line: #e2edf7;        /* hairline borders */
+  --color-ink: #0e2744;         /* deep navy — headings */
+  --color-body: #3f5876;        /* body text */
+  --color-muted: #7b91a9;       /* supporting text */
+
+  --color-brand: #0ea5e9;       /* cyan / sky */
+  --color-brand-strong: #0284c7;
+  --color-brand-2: #2f6fed;     /* soft blue */
+  --color-brand-soft: #e3f4fd;
+
+  --color-success: #15a36a;
+  --color-success-soft: #e6f7ef;
+  --color-warn: #c77a06;
+  --color-warn-soft: #fdf3e2;
+  --color-danger: #dc3b3b;
+  --color-danger-soft: #fdeeee;
+
+  --shadow-card: 0 1px 2px rgb(14 39 68 / 0.04), 0 10px 30px -18px rgb(14 39 68 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(14 39 68 / 0.04), 0 22px 44px -22px rgb(14 88 160 / 0.32);
+  --shadow-brand: 0 10px 24px -10px rgb(14 165 233 / 0.55);
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+[data-theme="dark"] {
+  --color-canvas: #081425;
+  --color-surface: #0e1d33;
+  --color-soft: #13284a;
+  --color-line: #1d3558;
+  --color-ink: #eaf3fc;
+  --color-body: #b4c6db;
+  --color-muted: #7e95b0;
+  --color-brand-soft: #0d3252;
+  --color-success-soft: #0f3326;
+  --color-warn-soft: #3a2a0c;
+  --color-danger-soft: #3d1717;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 30px -18px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 22px 44px -22px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
 }
 
-body {
-  margin: 0;
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  background: #f8fbff;
-  color: #0f172a;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--color-canvas);
+    color: var(--color-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled) { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  ::selection { background: rgb(14 165 233 / 0.2); }
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1.125rem;
+    box-shadow: var(--shadow-card);
+  }
+  .container-page {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .container-page { padding-inline: 2rem; }
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 2.875rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field:focus-within {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 4px rgb(14 165 233 / 0.12);
+  }
+  .field input, .field select {
+    height: 100%;
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    outline: none;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+  .field input::placeholder { color: var(--color-muted); }
+  .bg-hero-wash {
+    background:
+      radial-gradient(55% 65% at 82% 12%, rgb(14 165 233 / 0.13), transparent 72%),
+      radial-gradient(40% 45% at 0% 0%, rgb(47 111 237 / 0.07), transparent 70%);
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
 }
 
-button {
-  cursor: pointer;
+/* Signature heartbeat trace — used by the brand mark and the analysis loader */
+.ecg-trace {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: ecg-draw 2.4s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+.ecg-trace-once {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: ecg-draw-once 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.3s forwards;
+}
+@keyframes ecg-draw {
+  0% { stroke-dashoffset: 220; opacity: 1; }
+  60% { stroke-dashoffset: 0; opacity: 1; }
+  85% { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 220; opacity: 0; }
+}
+@keyframes ecg-draw-once { to { stroke-dashoffset: 0; } }
+
+.pulse-ring {
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.85); opacity: 0.55; }
+  100% { transform: scale(1.35); opacity: 0; }
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+.skeleton {
+  background: linear-gradient(90deg, var(--color-soft) 25%, var(--color-line) 50%, var(--color-soft) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+  border-radius: 0.5rem;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ecg-trace, .ecg-trace-once { stroke-dashoffset: 0; }
 }

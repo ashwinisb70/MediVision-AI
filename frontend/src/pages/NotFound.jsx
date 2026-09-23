@@ -1,18 +1,20 @@
-import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import Button from "../components/ui/Button";
+import HeartPulseMark from "../components/brand/HeartPulseMark";
+import { useAuth } from "../context/AuthContext";
 
 function NotFound() {
+  const { isAuthenticated } = useAuth();
   return (
-    <section className="min-h-screen pt-32">
-      <div className="mx-auto max-w-4xl px-6 text-center">
-        <h1 className="text-6xl font-black text-blue-700">404</h1>
-        <p className="mt-4 text-xl font-bold">Page not found</p>
-
-        <Link
-          to="/"
-          className="mt-6 inline-flex rounded-lg bg-blue-700 px-6 py-3 font-bold text-white"
-        >
-          Go Home
-        </Link>
+    <section className="bg-hero-wash flex min-h-screen items-center justify-center px-6">
+      <div className="text-center">
+        <HeartPulseMark size={72} className="mx-auto" strokeWidth={6} />
+        <p className="mt-6 text-sm font-semibold text-brand">404</p>
+        <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">This page doesn't exist</h1>
+        <p className="mx-auto mt-3 max-w-sm text-muted">The link may be broken, or the page may have moved.</p>
+        <Button to={isAuthenticated ? "/dashboard" : "/"} className="mt-8" pill icon={ArrowLeft}>
+          {isAuthenticated ? "Back to Dashboard" : "Back to Home"}
+        </Button>
       </div>
     </section>
   );
